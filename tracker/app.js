@@ -1,6 +1,7 @@
 const appRoot = document.getElementById("tracker-app");
 const demoMode = ["localhost", "127.0.0.1"].includes(window.location.hostname)
   && new URLSearchParams(window.location.search).get("demo") === "1";
+const frenchPracticeHref = demoMode ? "/tracker/french/?demo=1" : "/tracker/french/";
 
 const state = {
   user: null,
@@ -90,7 +91,7 @@ async function startSession(user) {
     state.items = bootstrap.items || [];
     state.devices = bootstrap.devices || [];
     state.category ||= state.schema[0]?.key || null;
-    renderApp();
+    renderPortal();
   } catch (error) {
     if (error.status === 401) renderLogin();
     else renderFailure(error.message || "Tracker could not load.");
@@ -185,6 +186,46 @@ function renderFailure(message) {
   document.getElementById("retry-button").addEventListener("click", initialize);
 }
 
+function renderPortal() {
+  appRoot.className = "workspace-screen";
+  appRoot.innerHTML = `
+    <main class="workspace-portal">
+      <header class="workspace-heading">
+        <span class="brand-mark" aria-hidden="true">TP</span>
+        <p class="eyebrow">Private workspace</p>
+        <h1>Where would you like to go?</h1>
+        <p>Choose today’s French practice or open the rest of your private tools.</p>
+      </header>
+      <section class="workspace-choices" aria-label="Private workspace choices">
+        <a class="workspace-choice french-choice" href="${frenchPracticeHref}">
+          <span class="choice-icon" aria-hidden="true">🐏</span>
+          <span class="choice-copy">
+            <span class="choice-kicker">Daily French</span>
+            <strong class="choice-title">Bonjour Bélier</strong>
+            <span class="choice-description">Complete today’s writing, grammar, and cloze practice.</span>
+            <span class="choice-action">Practice French →</span>
+          </span>
+        </a>
+        <button id="open-tracker-button" class="workspace-choice tracker-choice" type="button">
+          <span class="choice-icon tracker-glyph" aria-hidden="true">TP</span>
+          <span class="choice-copy">
+            <span class="choice-kicker">Everything else</span>
+            <strong class="choice-title">Tracker &amp; other stuff</strong>
+            <span class="choice-description">Open your records, to-dos, books, ideas, devices, and Site Studio.</span>
+            <span class="choice-action">Open workspace →</span>
+          </span>
+        </button>
+      </section>
+      <footer class="workspace-footer">
+        <a href="/">← tuckerpippin.com</a>
+        ${demoMode ? "" : '<button id="portal-logout-button" class="text-button" type="button">Sign out</button>'}
+      </footer>
+    </main>
+  `;
+  document.getElementById("open-tracker-button").addEventListener("click", renderApp);
+  document.getElementById("portal-logout-button")?.addEventListener("click", signOut);
+}
+
 function renderApp() {
   appRoot.className = "app-layout";
   appRoot.innerHTML = `
@@ -200,7 +241,8 @@ function renderApp() {
         ${navButton("settings", "Settings", "Devices and backup", "⚙")}
       </nav>
       <div class="sidebar-footer">
-        <a href="/tracker/french/">French practice</a>
+        <button id="workspace-home-button" class="text-button" type="button">← Workspace home</button>
+        <a href="${frenchPracticeHref}">French practice</a>
         <a href="/studio/">Site Studio</a>
         <a href="/">← Public website</a>
         <button id="logout-button" class="text-button" type="button">Sign out</button>
@@ -249,7 +291,7 @@ function homeMarkup() {
       <article class="content-card">
         <h3>Bonjour Bélier</h3>
         <p class="card-note">Complete today’s writing exercises in a lightweight browser view, then let the Mac app fold the results back into your local learning history.</p>
-        <a class="secondary-button" href="/tracker/french/">Open French practice</a>
+        <a class="secondary-button" href="${frenchPracticeHref}">Open French practice</a>
       </article>
       <article class="content-card">
         <h3>Site Studio</h3>
@@ -363,10 +405,8 @@ function bindAppEvents() {
   appRoot.querySelectorAll(".nav-button").forEach((button) => {
     button.addEventListener("click", () => switchView(button.dataset.view));
   });
-  document.getElementById("logout-button")?.addEventListener("click", async () => {
-    if (demoMode) return renderLogin();
-    await window.netlifyIdentity.logout();
-  });
+  document.getElementById("workspace-home-button")?.addEventListener("click", renderPortal);
+  document.getElementById("logout-button")?.addEventListener("click", signOut);
   document.getElementById("add-button")?.addEventListener("click", () => openEditor());
   document.querySelector("[data-action='add']")?.addEventListener("click", () => openEditor());
   document.getElementById("search-input")?.addEventListener("input", (event) => {
@@ -387,6 +427,11 @@ function bindAppEvents() {
   appRoot.querySelectorAll("[data-revoke-device]").forEach((button) => {
     button.addEventListener("click", () => revokeDevice(button.dataset.revokeDevice));
   });
+}
+
+async function signOut() {
+  if (demoMode) return renderLogin();
+  await window.netlifyIdentity.logout();
 }
 
 function bindRecordButtons() {

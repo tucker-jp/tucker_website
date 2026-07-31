@@ -34,7 +34,8 @@ button { color: inherit; }
 a { color: inherit; }
 
 .loading-screen,
-.login-screen {
+.login-screen,
+.workspace-screen {
   min-height: 100vh;
   display: grid;
   place-items: center;
@@ -120,6 +121,86 @@ h1, h2, h3 {
 .login-message { margin: 15px 0 0; padding: 11px 12px; border-radius: 9px; background: var(--accent-soft); color: var(--accent-dark); font-size: 0.8rem; line-height: 1.45; }
 .login-message.hidden { display: none; }
 .login-help { margin: 18px 0 0 !important; font-size: 0.76rem; }
+
+.workspace-screen {
+  background:
+    radial-gradient(circle at 12% 16%, rgba(255, 220, 94, 0.24), transparent 26rem),
+    radial-gradient(circle at 88% 82%, rgba(45, 79, 122, 0.12), transparent 28rem),
+    var(--paper);
+}
+
+.workspace-portal {
+  width: min(960px, 100%);
+  padding: clamp(28px, 5vw, 54px);
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  background: rgba(251, 250, 246, 0.94);
+  box-shadow: var(--shadow);
+}
+
+.workspace-heading { max-width: 680px; margin: 0 auto 30px; text-align: center; }
+.workspace-heading .eyebrow { margin-top: 14px; }
+.workspace-heading h1 { margin-bottom: 11px; font-size: clamp(2.1rem, 6vw, 3.8rem); }
+.workspace-heading > p:last-child { margin: 0; color: var(--muted); line-height: 1.6; }
+
+.workspace-choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.workspace-choice {
+  width: 100%;
+  min-width: 0;
+  min-height: 270px;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 22px;
+  padding: 26px;
+  border: 2px solid;
+  border-radius: 20px;
+  cursor: pointer;
+  color: inherit;
+  text-align: left;
+  text-decoration: none;
+  transition: transform 150ms ease, box-shadow 150ms ease;
+}
+
+.workspace-choice:hover { transform: translateY(-4px); box-shadow: 0 16px 30px rgba(45, 38, 31, 0.13); }
+.workspace-choice:focus-visible { outline: 4px solid rgba(36, 72, 129, 0.3); outline-offset: 4px; }
+.french-choice { border-color: #204997; background: #ffdc5e; box-shadow: 6px 6px 0 #e33d28; }
+.tracker-choice { border-color: var(--line); background: var(--paper-bright); box-shadow: 6px 6px 0 var(--accent-soft); }
+
+.choice-icon {
+  width: 62px;
+  height: 62px;
+  display: grid;
+  place-items: center;
+  border: 2px solid #204997;
+  border-radius: 16px;
+  background: #fff7d2;
+  font-size: 2rem;
+}
+
+.tracker-glyph {
+  border-color: var(--accent);
+  border-radius: 50%;
+  background: var(--paper-bright);
+  color: var(--accent-dark);
+  font-family: Georgia, serif;
+  font-size: 1rem;
+}
+
+.choice-copy { display: flex; min-width: 0; flex-direction: column; align-items: flex-start; }
+.choice-kicker { color: var(--accent-dark); font-size: 0.7rem; font-weight: 800; letter-spacing: 0.13em; text-transform: uppercase; }
+.choice-title { margin-top: 7px; font-family: Georgia, "Times New Roman", serif; font-size: clamp(1.65rem, 3vw, 2.15rem); font-weight: 500; line-height: 1.1; }
+.choice-description { margin-top: 11px; color: #5f574f; font-size: 0.88rem; line-height: 1.55; }
+.choice-action { margin-top: auto; padding-top: 22px; font-weight: 800; }
+.french-choice .choice-kicker, .french-choice .choice-action { color: #173b81; }
+
+.workspace-footer { display: flex; justify-content: space-between; gap: 18px; margin-top: 27px; }
+.workspace-footer a, .workspace-footer .text-button { color: var(--muted); font-size: 0.82rem; text-decoration: none; }
+.workspace-footer a:hover, .workspace-footer .text-button:hover { color: var(--ink); }
 
 .app-layout {
   min-height: 100vh;
@@ -370,6 +451,12 @@ button:disabled { opacity: 0.55; cursor: wait; }
 
 @media (max-width: 600px) {
   .loading-card, .login-card { padding: 32px 22px; }
+  .workspace-screen { padding: 14px; }
+  .workspace-portal { padding: 30px 18px 24px; border-radius: 21px; }
+  .workspace-heading { margin-bottom: 23px; }
+  .workspace-choices { grid-template-columns: 1fr; }
+  .workspace-choice { min-height: 210px; padding: 21px; }
+  .workspace-footer { align-items: center; flex-direction: column; }
   .login-links { align-items: center; flex-direction: column; }
   .topbar { display: block; }
   .topbar-actions { max-width: none; margin-top: 18px; justify-content: flex-start; }

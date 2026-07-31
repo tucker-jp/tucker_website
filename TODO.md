@@ -19,6 +19,7 @@ This file tracks ongoing tasks, known issues, and planned improvements for the w
 
 ## Completed ✓
 
+- [x] Add a two-choice post-login portal for Bonjour Bélier and the Tracker/private-tools workspace (Jul 2026)
 - [x] Add authenticated Bonjour Bélier lite practice with scoped Mac sync, resumable cloze/correction exercises, server-side scoring, review metrics, French speech, and responsive retro styling (Jul 2026)
 - [x] Preserve and push the exact pre-migration website as `website-before-tracker-migration-2026-07-09` (Jul 2026)
 - [x] Build the protected, responsive Tracker web app for seven categories (Jul 2026)

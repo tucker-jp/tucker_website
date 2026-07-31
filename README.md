@@ -53,6 +53,7 @@ The public website takes a deliberately simple approach—no frontend framework 
 - Contact modal with email display and copy-to-clipboard
 
 ### Private Tracker
+- A simple post-login workspace portal offers two clear entrances: Bonjour Bélier or the Tracker and supporting private tools
 - Seven record types: clips, to-dos, books, movies, restaurants, ideas, and quotes
 - Search, status filters, editing, and recoverable soft archive
 - Responsive desktop and phone interface with installable PWA metadata
