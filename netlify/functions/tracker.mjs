@@ -1,9 +1,11 @@
 import { getUser } from "@netlify/identity";
 
+import { createFrenchPracticeRepository } from "../lib/french-store.mjs";
 import { categorySchema, ValidationError } from "../lib/tracker-schema.mjs";
 import { createTrackerRepository, TrackerStoreError } from "../lib/tracker-store.mjs";
 
 const repository = createTrackerRepository();
+const frenchRepository = createFrenchPracticeRepository();
 const MAX_JSON_BYTES = 256 * 1024;
 
 export const config = {
@@ -24,9 +26,23 @@ export default async function trackerFunction(request) {
 
   try {
     if (route[0] === "capture") return handleCapture(request);
+    if (route[0] === "french" && route[1] === "sync") {
+      return handleFrenchSync(request, route.slice(2));
+    }
 
     const user = await requireTrackerUser();
     if (["POST", "PUT", "PATCH", "DELETE"].includes(request.method)) assertSameOrigin(request);
+
+    if (route[0] === "french") {
+      requireFrenchUser(user);
+      if (request.method === "GET" && route[1] === "today" && route.length === 2) {
+        return jsonResponse({ practice: await frenchRepository.getLatestPractice(user.id) });
+      }
+      if (request.method === "POST" && route[1] === "attempts" && route.length === 2) {
+        const body = await readJSON(request);
+        return jsonResponse({ practice: await frenchRepository.submitAttempts(user.id, body) });
+      }
+    }
 
     if (request.method === "GET" && (route.length === 0 || route[0] === "bootstrap")) {
       const [items, devices] = await Promise.all([
@@ -79,7 +95,7 @@ export default async function trackerFunction(request) {
 
     if (request.method === "POST" && route[0] === "devices" && route.length === 1) {
       const body = await readJSON(request);
-      return jsonResponse(await repository.createDeviceToken(user.id, body.name), 201);
+      return jsonResponse(await repository.createDeviceToken(user.id, body.name, body.scope), 201);
     }
 
     if (request.method === "DELETE" && route[0] === "devices" && route.length === 2) {
@@ -104,6 +120,22 @@ export default async function trackerFunction(request) {
     if (status >= 500) console.error(error);
     return jsonResponse({ error: message }, status);
   }
+}
+
+async function handleFrenchSync(request, route) {
+  const authorization = request.headers.get("authorization") || "";
+  const token = authorization.replace(/^Bearer\s+/i, "").trim();
+  const device = await repository.authorizeDeviceToken(token, "french:sync");
+
+  if (request.method === "PUT" && route[0] === "packet" && route.length === 1) {
+    const body = await readJSON(request);
+    const packet = await frenchRepository.savePacket(device.ownerId, body);
+    return jsonResponse({ ok: true, packetId: packet.packetId, day: packet.day });
+  }
+  if (request.method === "GET" && route[0] === "results" && route.length === 2) {
+    return jsonResponse(await frenchRepository.getResults(device.ownerId, route[1]));
+  }
+  return jsonResponse({ error: "French sync route not found." }, 404);
 }
 
 async function handleCapture(request) {
@@ -143,6 +175,16 @@ async function requireTrackerUser() {
     throw new TrackerStoreError("This account does not have Tracker access.", 403);
   }
   return user;
+}
+
+function requireFrenchUser(user) {
+  const allowlist = String(process.env.TRACKER_ALLOWED_USER_IDS || "")
+    .split(",")
+    .map((value) => value.trim())
+    .filter(Boolean);
+  if (!allowlist.length || !allowlist.includes(user.id)) {
+    throw new TrackerStoreError("This account does not have French practice access.", 403);
+  }
 }
 
 function assertSameOrigin(request) {

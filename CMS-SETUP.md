@@ -7,7 +7,7 @@ This guide covers the public website, the private Site Studio, the legacy Decap 
 ## Prerequisites
 
 - A GitHub account
-- A Netlify account (free tier works fine)
+- A Netlify account with current plan allowances sufficient for this low-volume personal site; confirm Functions and Blobs usage in the site dashboard
 
 ---
 
@@ -151,6 +151,18 @@ The capture endpoint is `POST /api/tracker/capture`. It accepts JSON plus `Autho
 
 Tracker captures and edits write directly to private Blob storage. They do not trigger a site build or production deploy. Only an intentional code/content publication spends a production-deploy allowance.
 
+### Connect Bonjour Bélier lite practice
+
+1. Confirm `TRACKER_ALLOWED_USER_IDS` contains Tucker's Identity UUID. French practice fails closed when this allowlist is empty.
+2. Open `/tracker/` → **Settings** → **Connect Bonjour Bélier** and create a token for the Mac.
+3. Copy the token immediately; it is displayed only once.
+4. In the Bonjour Bélier Mac app, open **Réglages** → **Pratique sur le site**, paste the token, and choose **Connecter et synchroniser**.
+5. Open `/tracker/french/` with the same invite-only Identity account to complete the day's cloze and correction exercises.
+
+The token has only the `french:sync` scope. It cannot browse Tracker records, capture new Tracker items, or retrieve the full local learning database. The Mac stores it in macOS Keychain. The website keeps the daily packet and attempts in a separate per-user Blob store; the Mac imports results idempotently with the website timestamps. Conversation remains Mac-only.
+
+Ordinary exercise answers write small JSON records directly through the existing Tracker Function. They do not trigger a site build, but Function and Blob operations still count toward whatever usage model the current Netlify plan applies. Review the Netlify usage dashboard after the first week rather than relying on an old fixed allowance.
+
 ## Step 7: Custom Domain (Optional)
 
 To use `tuckerpippin.com` instead of the Netlify subdomain:
@@ -193,7 +205,7 @@ When uploading images via `/studio/`:
 - **Recommended**: 50-150 curated photos for optimal performance
 - **Maximum**: 500+ photos before bandwidth/storage concerns
 - **Each photo**: ~200-500 KB when web-optimized
-- **Netlify limits**: 100 GB/month bandwidth (free tier)
+- **Netlify usage**: Check the current site dashboard; plan allowances and billing models may change
 
 **Why web-sized images matter**:
 - Large images slow down your website

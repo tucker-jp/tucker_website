@@ -29,6 +29,11 @@
   status = 200
 
 [[redirects]]
+  from = "/tracker/french"
+  to = "/tracker/french/index.html"
+  status = 200
+
+[[redirects]]
   from = "/studio"
   to = "/studio/index.html"
   status = 200
@@ -40,3 +45,8 @@
     X-Frame-Options = "DENY"
     Referrer-Policy = "no-referrer"
     Permissions-Policy = "camera=(), geolocation=(), microphone=()"
+
+[[headers]]
+  for = "/tracker/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; script-src 'self' https://identity.netlify.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"

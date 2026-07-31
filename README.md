@@ -10,6 +10,7 @@ The public website takes a deliberately simple approach—no frontend framework 
 **Private Site Studio**: https://tuckerpippin.com/studio/
 **Legacy Content Admin**: https://tuckerpippin.com/admin
 **Private Tracker**: https://tuckerpippin.com/tracker/
+**Private French Practice**: https://tuckerpippin.com/tracker/french/
 
 ---
 
@@ -19,6 +20,7 @@ The public website takes a deliberately simple approach—no frontend framework 
 - **Tracker**: Installable web app at `/tracker/`, backed by one authenticated API
 - **Tracker storage**: Netlify Blobs, separated by Identity user and stored as portable JSON
 - **Capture clients**: Revocable, insert-only device tokens for Shortcuts and browser extensions
+- **French practice**: A login-only lite view for daily cloze and sentence-correction work, synchronized with the local Bonjour Bélier Mac app through a separate revocable token
 - **Site Studio**: Private photo/project editor at `/studio/`, with optimized images and content stored in Netlify Blobs
 - **Legacy CMS**: Decap CMS at `/admin`, retained as a temporary rollback path
 - **Content**: Existing Markdown files remain the baseline; Site Studio records override or extend them without destructive migration
@@ -59,6 +61,14 @@ The public website takes a deliberately simple approach—no frontend framework 
 - Per-IP rate limiting protects the private API and free-plan usage from request spikes
 - JSON export plus a migration script for the existing private Tracker repository
 - Version-safe updates so simultaneous edits do not silently overwrite each other
+
+### Private French Practice
+- French-first, retro daily exercise flow at `/tracker/french/`, with an English controls toggle, hints, browser speech, saved progress, and an end-of-activity review
+- Reuses the existing invite-only Identity login and Tracker Function instead of adding another authentication system or API service
+- Stores only immutable daily exercise packets and website attempts in a separate per-user Blob namespace
+- Scores deterministic cloze/correction answers on the server; correct answers and explanations remain hidden until each item is passed
+- Uses a revocable `french:sync` device token that cannot read Tracker records or use the capture endpoint
+- Returns attempts to the Mac app, where they enter the existing homework/evidence model with their original timestamps; conversations and the full learner database remain local
 
 ### Performance
 - Automatic image optimization at build time
@@ -103,7 +113,7 @@ The public website takes a deliberately simple approach—no frontend framework 
 │   ├── functions/content.mjs # Site Studio and public-content API
 │   └── lib/                # Version-safe Tracker and content storage adapters
 ├── studio/                 # Private photo/project editor
-├── tracker/                # Private Tracker web app and PWA assets
+├── tracker/                # Private Tracker PWA plus /french lite practice
 ├── tests/                  # Tracker and Site Studio storage tests
 ├── data/
 │   └── quotes.json         # Daily quote rotation data (876 quotes)
@@ -271,8 +281,8 @@ The optimization is **incremental** (cached) so rebuilds are fast.
 - **Recommended**: 50-150 curated photos for optimal performance
 - **Maximum**: 500+ photos before bandwidth concerns
 - **Each photo**: ~200-500 KB after optimization
-- **Netlify limits**: 100 GB/month bandwidth (free tier)
-- **Status**: ✅ Well within limits - you can safely add 200-300 more photos
+- **Netlify usage**: Allowances and billing models can change; check the current site dashboard before a large media expansion
+- **Status**: The French practice feature adds small JSON Function and Blob operations, not image bandwidth or a build per answer
 
 Pre-compress before upload using [Squoosh.app](https://squoosh.app) for faster uploads.
 
@@ -415,6 +425,11 @@ Works in all modern browsers:
 - ✅ **Safe migration path** - Added tests, a Git-to-Blob migration script, and an immutable pre-migration website tag
 - ✅ **Zero-subscription architecture** - Kept the public site static and reused the site's existing Netlify hosting and Identity
 - ✅ **Quiet public integration** - Replaced the product-named login link with an accessible lock icon and removed unnecessary third-party scripts
+
+### July 2026 - Bonjour Bélier Lite Practice
+- ✅ **Daily website exercises** - Added a private cloze/correction path with saved progress, review metrics, French speech, and responsive retro styling
+- ✅ **Scoped sync** - Added a revocable French-only token, immutable packets, server-side scoring, idempotent results, and conflict-safe Mac imports
+- ✅ **Local-first boundary** - Kept conversations, learner memory, mastery policy, and full history in the Mac app; no OpenAI API key or additional model usage is required for the website
 
 ### July 2026 - Site Studio & Unified Capture
 - ✅ **Private Site Studio** - Added login-only photo/project editing without a CMS subscription

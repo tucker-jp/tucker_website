@@ -1,4 +1,4 @@
-const CACHE_NAME = "tucker-tracker-shell-v2";
+const CACHE_NAME = "tucker-tracker-shell-v3";
 const SHELL = [
   "/tracker/",
   "/tracker/index.html",
@@ -6,6 +6,10 @@ const SHELL = [
   "/tracker/app.js",
   "/tracker/icon.svg",
   "/tracker/manifest.webmanifest",
+  "/tracker/french/",
+  "/tracker/french/index.html",
+  "/tracker/french/styles.css",
+  "/tracker/french/app.js",
 ];
 
 self.addEventListener("install", (event) => {
