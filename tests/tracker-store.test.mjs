@@ -51,6 +51,21 @@ test("a device token can capture but is not stored in plaintext", async () => {
   await assert.rejects(repository.capture(token, { category: "ideas", main_text: "Should fail" }), /not active/);
 });
 
+test("French sync tokens are scoped and revocable", async () => {
+  const store = new MemoryStore();
+  const repository = createTrackerRepository(store);
+  const { device, token } = await repository.createDeviceToken("owner-3", "Bonjour Bélier Mac", "french:sync");
+  assert.equal(device.scope, "french:sync");
+  assert.deepEqual(await repository.authorizeDeviceToken(token, "french:sync"), {
+    ownerId: "owner-3",
+    tokenId: device.id,
+    scope: "french:sync",
+  });
+  await assert.rejects(repository.capture(token, { category: "ideas", main_text: "No" }), /cannot perform/);
+  await repository.revokeDeviceToken("owner-3", device.id);
+  await assert.rejects(repository.authorizeDeviceToken(token, "french:sync"), /not active/);
+});
+
 class MemoryStore {
   constructor() {
     this.entries = new Map();

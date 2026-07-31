@@ -19,6 +19,8 @@ This file tracks ongoing tasks, known issues, and planned improvements for the w
 
 ## Completed ✓
 
+- [x] Add a two-choice post-login portal for Bonjour Bélier and the Tracker/private-tools workspace (Jul 2026)
+- [x] Add authenticated Bonjour Bélier lite practice with scoped Mac sync, resumable cloze/correction exercises, server-side scoring, review metrics, French speech, and responsive retro styling (Jul 2026)
 - [x] Preserve and push the exact pre-migration website as `website-before-tracker-migration-2026-07-09` (Jul 2026)
 - [x] Build the protected, responsive Tracker web app for seven categories (Jul 2026)
 - [x] Add private per-user Blob storage with version-safe writes, soft archive, and JSON export (Jul 2026)
@@ -120,7 +122,7 @@ This file tracks ongoing tasks, known issues, and planned improvements for the w
 
 ## Notes
 
-- **Bandwidth**: Currently using 42.43 MB of 100 GB/month (Netlify free tier). Safe to add 200-300 more photos.
+- **Hosting usage**: Review the current Netlify dashboard before a large media expansion; plan allowances and billing models can change.
 - **Build Time**: Typically 30-60 seconds with incremental caching
 - **Mobile Support**: Desktop-first design with mobile enhancements at <1100px breakpoint
 - **Content Storage**: Markdown files across projects and photos collections

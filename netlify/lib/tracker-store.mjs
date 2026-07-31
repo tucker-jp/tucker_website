@@ -89,9 +89,10 @@ export function createTrackerRepository(customStore = null) {
       return items.length;
     },
 
-    async createDeviceToken(ownerId, name) {
+    async createDeviceToken(ownerId, name, scope = "capture:create") {
       const cleanedName = String(name || "").trim();
-      if (!cleanedName) throw new TrackerStoreError("Device name is required.", 400);
+      if (!cleanedName || cleanedName.length > 120) throw new TrackerStoreError("Device name is required and must be under 120 characters.", 400);
+      const cleanedScope = normalizeDeviceScope(scope);
 
       const id = randomUUID();
       const secret = randomBytes(32).toString("base64url");
@@ -102,7 +103,7 @@ export function createTrackerRepository(customStore = null) {
         owner_id: ownerId,
         name: cleanedName,
         secret_hash: hashSecret(secret),
-        scope: "capture:create",
+        scope: cleanedScope,
         created_at: createdAt,
         last_used_at: null,
         revoked_at: null,
@@ -142,10 +143,22 @@ export function createTrackerRepository(customStore = null) {
 
     async capture(deviceToken, payload) {
       const verified = await verifyDeviceToken(store, deviceToken);
+      assertDeviceScope(verified.record, "capture:create");
       const { category, record } = captureToRecord(payload);
       const saved = await this.saveItem(verified.record.owner_id, category, record);
       await markDeviceUsed(store, verified);
       return saved;
+    },
+
+    async authorizeDeviceToken(deviceToken, requiredScope) {
+      const verified = await verifyDeviceToken(store, deviceToken);
+      assertDeviceScope(verified.record, requiredScope);
+      await markDeviceUsed(store, verified);
+      return {
+        ownerId: verified.record.owner_id,
+        tokenId: verified.record.id,
+        scope: verified.record.scope,
+      };
     },
   };
 }
@@ -238,6 +251,21 @@ function keyPart(value) {
 
 function hashSecret(secret) {
   return createHash("sha256").update(secret).digest("hex");
+}
+
+function normalizeDeviceScope(value) {
+  const scope = String(value || "").trim();
+  if (!new Set(["capture:create", "french:sync"]).has(scope)) {
+    throw new TrackerStoreError("Device token scope is not supported.", 400);
+  }
+  return scope;
+}
+
+function assertDeviceScope(record, requiredScope) {
+  const required = normalizeDeviceScope(requiredScope);
+  if (record.scope !== required) {
+    throw new TrackerStoreError("This device token cannot perform that action.", 403);
+  }
 }
 
 function publicDevice(record) {

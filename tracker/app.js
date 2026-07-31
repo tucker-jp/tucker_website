@@ -1,6 +1,7 @@
 const appRoot = document.getElementById("tracker-app");
 const demoMode = ["localhost", "127.0.0.1"].includes(window.location.hostname)
   && new URLSearchParams(window.location.search).get("demo") === "1";
+const frenchPracticeHref = demoMode ? "/tracker/french/?demo=1" : "/tracker/french/";
 
 const state = {
   user: null,
@@ -90,7 +91,7 @@ async function startSession(user) {
     state.items = bootstrap.items || [];
     state.devices = bootstrap.devices || [];
     state.category ||= state.schema[0]?.key || null;
-    renderApp();
+    renderPortal();
   } catch (error) {
     if (error.status === 401) renderLogin();
     else renderFailure(error.message || "Tracker could not load.");
@@ -185,6 +186,46 @@ function renderFailure(message) {
   document.getElementById("retry-button").addEventListener("click", initialize);
 }
 
+function renderPortal() {
+  appRoot.className = "workspace-screen";
+  appRoot.innerHTML = `
+    <main class="workspace-portal">
+      <header class="workspace-heading">
+        <span class="brand-mark" aria-hidden="true">TP</span>
+        <p class="eyebrow">Private workspace</p>
+        <h1>Where would you like to go?</h1>
+        <p>Choose today’s French practice or open the rest of your private tools.</p>
+      </header>
+      <section class="workspace-choices" aria-label="Private workspace choices">
+        <a class="workspace-choice french-choice" href="${frenchPracticeHref}">
+          <span class="choice-icon" aria-hidden="true">🐏</span>
+          <span class="choice-copy">
+            <span class="choice-kicker">Daily French</span>
+            <strong class="choice-title">Bonjour Bélier</strong>
+            <span class="choice-description">Complete today’s writing, grammar, and cloze practice.</span>
+            <span class="choice-action">Practice French →</span>
+          </span>
+        </a>
+        <button id="open-tracker-button" class="workspace-choice tracker-choice" type="button">
+          <span class="choice-icon tracker-glyph" aria-hidden="true">TP</span>
+          <span class="choice-copy">
+            <span class="choice-kicker">Everything else</span>
+            <strong class="choice-title">Tracker &amp; other stuff</strong>
+            <span class="choice-description">Open your records, to-dos, books, ideas, devices, and Site Studio.</span>
+            <span class="choice-action">Open workspace →</span>
+          </span>
+        </button>
+      </section>
+      <footer class="workspace-footer">
+        <a href="/">← tuckerpippin.com</a>
+        ${demoMode ? "" : '<button id="portal-logout-button" class="text-button" type="button">Sign out</button>'}
+      </footer>
+    </main>
+  `;
+  document.getElementById("open-tracker-button").addEventListener("click", renderApp);
+  document.getElementById("portal-logout-button")?.addEventListener("click", signOut);
+}
+
 function renderApp() {
   appRoot.className = "app-layout";
   appRoot.innerHTML = `
@@ -200,6 +241,8 @@ function renderApp() {
         ${navButton("settings", "Settings", "Devices and backup", "⚙")}
       </nav>
       <div class="sidebar-footer">
+        <button id="workspace-home-button" class="text-button" type="button">← Workspace home</button>
+        <a href="${frenchPracticeHref}">French practice</a>
         <a href="/studio/">Site Studio</a>
         <a href="/">← Public website</a>
         <button id="logout-button" class="text-button" type="button">Sign out</button>
@@ -246,6 +289,11 @@ function homeMarkup() {
         <div class="notice">Your existing Git-backed Tracker remains the recovery copy until migration is verified.</div>
       </article>
       <article class="content-card">
+        <h3>Bonjour Bélier</h3>
+        <p class="card-note">Complete today’s writing exercises in a lightweight browser view, then let the Mac app fold the results back into your local learning history.</p>
+        <a class="secondary-button" href="${frenchPracticeHref}">Open French practice</a>
+      </article>
+      <article class="content-card">
         <h3>Site Studio</h3>
         <p class="card-note">Publish photos and projects with the same private login. Ownership filters and the public design stay intact.</p>
         <a class="secondary-button" href="/studio/">Manage the public site</a>
@@ -274,6 +322,8 @@ function categoryMarkup() {
 }
 
 function settingsMarkup() {
+  const captureDevices = state.devices.filter((device) => device.scope !== "french:sync");
+  const frenchDevices = state.devices.filter((device) => device.scope === "french:sync");
   return `
     ${topbar("Workspace", "Settings", "Connect personal devices and keep a portable copy of your library.", false)}
     <section class="home-grid" style="margin-top: 28px">
@@ -281,9 +331,17 @@ function settingsMarkup() {
         <h3>Capture devices</h3>
         <p class="card-note">Each token can only add records. It cannot browse, edit, export, or delete your Tracker.</p>
         <div class="device-list">
-          ${state.devices.length ? state.devices.map(deviceMarkup).join("") : emptyInline("No capture devices are connected yet.")}
+          ${captureDevices.length ? captureDevices.map(deviceMarkup).join("") : emptyInline("No capture devices are connected yet.")}
         </div>
         <button id="new-device-button" class="primary-button" type="button" style="margin-top: 18px">Connect a device</button>
+      </article>
+      <article class="content-card">
+        <h3>Bonjour Bélier sync</h3>
+        <p class="card-note">A French-sync token can exchange only daily exercise packets and results. It cannot read your Tracker or full local tutor database.</p>
+        <div class="device-list">
+          ${frenchDevices.length ? frenchDevices.map(deviceMarkup).join("") : emptyInline("The Mac tutor is not connected yet.")}
+        </div>
+        <button id="new-french-device-button" class="primary-button" type="button" style="margin-top: 18px">Connect Bonjour Bélier</button>
       </article>
       <article class="content-card">
         <h3>Portable backup</h3>
@@ -347,10 +405,8 @@ function bindAppEvents() {
   appRoot.querySelectorAll(".nav-button").forEach((button) => {
     button.addEventListener("click", () => switchView(button.dataset.view));
   });
-  document.getElementById("logout-button")?.addEventListener("click", async () => {
-    if (demoMode) return renderLogin();
-    await window.netlifyIdentity.logout();
-  });
+  document.getElementById("workspace-home-button")?.addEventListener("click", renderPortal);
+  document.getElementById("logout-button")?.addEventListener("click", signOut);
   document.getElementById("add-button")?.addEventListener("click", () => openEditor());
   document.querySelector("[data-action='add']")?.addEventListener("click", () => openEditor());
   document.getElementById("search-input")?.addEventListener("input", (event) => {
@@ -365,11 +421,17 @@ function bindAppEvents() {
   appRoot.querySelectorAll("[data-recent-id]").forEach((button) => {
     button.addEventListener("click", () => openEditor(button.dataset.recentCategory, button.dataset.recentId));
   });
-  document.getElementById("new-device-button")?.addEventListener("click", openDeviceDialog);
+  document.getElementById("new-device-button")?.addEventListener("click", () => openDeviceDialog("capture:create"));
+  document.getElementById("new-french-device-button")?.addEventListener("click", () => openDeviceDialog("french:sync"));
   document.getElementById("export-button")?.addEventListener("click", downloadExport);
   appRoot.querySelectorAll("[data-revoke-device]").forEach((button) => {
     button.addEventListener("click", () => revokeDevice(button.dataset.revokeDevice));
   });
+}
+
+async function signOut() {
+  if (demoMode) return renderLogin();
+  await window.netlifyIdentity.logout();
 }
 
 function bindRecordButtons() {
@@ -488,19 +550,21 @@ async function archiveCurrentItem() {
   }
 }
 
-function openDeviceDialog() {
+function openDeviceDialog(scope = "capture:create") {
+  const frenchSync = scope === "french:sync";
   const modal = document.getElementById("modal");
   modal.classList.remove("hidden");
   modal.setAttribute("aria-hidden", "false");
   modal.innerHTML = `
     <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="device-title">
       <header class="modal-header">
-        <div><h3 id="device-title">Connect a capture device</h3><p>Create an insert-only token for one Shortcut or browser extension.</p></div>
+        <div><h3 id="device-title">${frenchSync ? "Connect Bonjour Bélier" : "Connect a capture device"}</h3><p>${frenchSync ? "Create a narrowly scoped token for your personal Mac tutor." : "Create an insert-only token for one Shortcut or browser extension."}</p></div>
         <button id="close-modal" class="close-button" type="button" aria-label="Close">×</button>
       </header>
       <form id="device-form" class="record-form">
-        <div class="field wide"><label for="device-name">Device name</label><input id="device-name" name="name" required placeholder="Tucker’s iPhone Shortcut"></div>
-        <div class="notice">The token is shown once. Store it only in the personal device that will use it.</div>
+        <input type="hidden" name="scope" value="${scope}">
+        <div class="field wide"><label for="device-name">Device name</label><input id="device-name" name="name" required placeholder="${frenchSync ? "Bonjour Bélier on Tucker’s Mac" : "Tucker’s iPhone Shortcut"}"></div>
+        <div class="notice">The token is shown once. ${frenchSync ? "Paste it into Bonjour Bélier → Réglages; the app stores it in macOS Keychain." : "Store it only in the personal device that will use it."}</div>
         <footer class="modal-footer"><div class="modal-actions"><button id="cancel-button" class="ghost-button" type="button">Cancel</button><button class="primary-button" type="submit">Create token</button></div></footer>
       </form>
     </section>
@@ -513,24 +577,27 @@ function openDeviceDialog() {
 
 async function createDevice(event) {
   event.preventDefault();
-  const name = new FormData(event.currentTarget).get("name");
+  const form = new FormData(event.currentTarget);
+  const name = form.get("name");
+  const scope = form.get("scope") || "capture:create";
   try {
-    const response = await apiRequest("/devices", { method: "POST", body: { name } });
+    const response = await apiRequest("/devices", { method: "POST", body: { name, scope } });
     state.devices = [...state.devices, response.device];
-    showToken(response.token);
+    showToken(response.token, response.device.scope);
   } catch (error) {
     showToast(error.message || "Could not create the token.");
   }
 }
 
-function showToken(token) {
+function showToken(token, scope = "capture:create") {
+  const frenchSync = scope === "french:sync";
   const modal = document.getElementById("modal");
   modal.innerHTML = `
     <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="token-title">
       <header class="modal-header"><div><h3 id="token-title">Copy this token now</h3><p>It cannot be displayed again after this window closes.</p></div></header>
       <div class="record-form">
         <div id="token-value" class="token-box">${escapeHTML(token)}</div>
-        <div class="notice">This token can create captures only. You can revoke it from Settings at any time.</div>
+        <div class="notice">${frenchSync ? "This token can sync daily French packets and results only. Paste it into Bonjour Bélier → Réglages." : "This token can create captures only."} You can revoke it from Settings at any time.</div>
         <footer class="modal-footer"><div class="modal-actions"><button id="copy-token" class="secondary-button" type="button">Copy token</button><button id="done-token" class="primary-button" type="button">Done</button></div></footer>
       </div>
     </section>
@@ -543,7 +610,7 @@ function showToken(token) {
 }
 
 async function revokeDevice(id) {
-  if (!window.confirm("Revoke this device token? Captures from that device will stop immediately.")) return;
+  if (!window.confirm("Revoke this device token? Its limited access will stop immediately.")) return;
   try {
     const response = await apiRequest(`/devices/${encodeURIComponent(id)}`, { method: "DELETE" });
     state.devices = state.devices.map((device) => device.id === id ? response.device : device);
@@ -613,7 +680,7 @@ async function demoRequest(path, options = {}) {
     return { category: categoryKey, record, etag: summary.etag };
   }
   if (path === "/devices" && method === "POST") {
-    const device = { id: crypto.randomUUID(), name: options.body.name, scope: "capture:create", created_at: new Date().toISOString(), last_used_at: null, revoked_at: null };
+    const device = { id: crypto.randomUUID(), name: options.body.name, scope: options.body.scope || "capture:create", created_at: new Date().toISOString(), last_used_at: null, revoked_at: null };
     state.demoDevices.push(device);
     return { device, token: `tkt.${device.id}.demo-token-not-for-production` };
   }
@@ -708,7 +775,8 @@ function recentItemMarkup(item) {
 
 function deviceMarkup(device) {
   const status = device.revoked_at ? "Revoked" : device.last_used_at ? `Last used ${formatDate(device.last_used_at)}` : "Not used yet";
-  return `<div class="device-item"><div><strong>${escapeHTML(device.name)}</strong><small>${escapeHTML(status)}</small></div>${device.revoked_at ? '<span class="status-chip">Revoked</span>' : `<button class="danger-button" type="button" data-revoke-device="${escapeHTML(device.id)}">Revoke</button>`}</div>`;
+  const scope = device.scope === "french:sync" ? "French sync" : "Capture only";
+  return `<div class="device-item"><div><strong>${escapeHTML(device.name)}</strong><small>${escapeHTML(scope)} · ${escapeHTML(status)}</small></div>${device.revoked_at ? '<span class="status-chip">Revoked</span>' : `<button class="danger-button" type="button" data-revoke-device="${escapeHTML(device.id)}">Revoke</button>`}</div>`;
 }
 
 function editorField(definition, value) {
