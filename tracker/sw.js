@@ -1,4 +1,4 @@
-const CACHE_NAME = "tucker-tracker-shell-v4";
+const CACHE_NAME = "tucker-tracker-shell-v5";
 const SHELL = [
   "/tracker/",
   "/tracker/index.html",

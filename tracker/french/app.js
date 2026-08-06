@@ -11,7 +11,8 @@ const copy = {
     tryAgain: "Essaie encore; l’erreur est enregistrée comme une tentative, pas comme un verdict.", continue: "Continuer", progress: "Progression",
     completeKicker: "Atelier terminé", completeTitle: "Les exercices sont faits.", completeBody: "Tes réponses sont enregistrées. Bonjour Bélier les intégrera à ta mémoire locale lors de la prochaine synchronisation.",
     accuracy: "précision", firstTry: "du premier coup", attempts: "tentatives", review: "Révision", answer: "Réponse", macRemaining: "exercice(s) restent à faire sur le Mac.",
-    openMac: "Continue ensuite la conversation dans l’app Mac.", noPacketTitle: "Rien n’est encore préparé.", noPacketBody: "Ouvre Bonjour Bélier sur ton Mac, connecte la synchronisation dans Réglages, puis reviens ici.", retry: "Rechercher de nouveau",
+    openMac: "Continue ensuite la conversation dans l’app Mac.", noPacketTitle: "Connecte ton Mac une seule fois.", noPacketBody: "Le site fonctionne, mais il n’a pas encore reçu les exercices de Bonjour Bélier.", setup: "Configurer la synchronisation", retry: "Rechercher de nouveau",
+    setupOne: "Crée un jeton Bonjour Bélier sécurisé dans les réglages Tracker.", setupTwo: "Colle-le dans l’app Mac : Réglages → Pratique sur le site.", setupThree: "Choisis Synchroniser maintenant, puis reviens ici.",
     noExercisesTitle: "Pas de cloze aujourd’hui.", noExercisesBody: "Le paquet est synchronisé, mais la prochaine étape se passe dans la conversation sur ton Mac.",
     signIn: "Se connecter", email: "E-mail", password: "Mot de passe", signingIn: "Connexion…", loginBody: "Ouvre ton atelier privé avec le même compte que Tracker.", invite: "Compte sur invitation uniquement.",
     error: "La pratique n’a pas pu être chargée.", refresh: "Réessayer"
@@ -24,7 +25,8 @@ const copy = {
     tryAgain: "Try again; the miss is saved as an attempt, not a verdict.", continue: "Continue", progress: "Progress",
     completeKicker: "Workshop complete", completeTitle: "The exercises are done.", completeBody: "Your answers are saved. Bonjour Bélier will fold them into local memory on its next sync.",
     accuracy: "accuracy", firstTry: "first try", attempts: "attempts", review: "Review", answer: "Answer", macRemaining: "exercise(s) remain for the Mac.",
-    openMac: "Continue with the conversation in the Mac app.", noPacketTitle: "Nothing is prepared yet.", noPacketBody: "Open Bonjour Bélier on your Mac, connect web sync in Settings, then return here.", retry: "Check again",
+    openMac: "Continue with the conversation in the Mac app.", noPacketTitle: "Connect your Mac once.", noPacketBody: "The site is working, but it has not received today’s Bonjour Bélier exercises yet.", setup: "Set up synchronization", retry: "Check again",
+    setupOne: "Create a secure Bonjour Bélier token in Tracker settings.", setupTwo: "Paste it into the Mac app: Settings → Website practice.", setupThree: "Choose Sync now, then return here.",
     noExercisesTitle: "No cloze work today.", noExercisesBody: "The packet is synchronized, but your next step is the conversation on your Mac.",
     signIn: "Sign in", email: "Email", password: "Password", signingIn: "Signing in…", loginBody: "Open your private workshop with the same account as Tracker.", invite: "Invite-only account.",
     error: "Practice could not be loaded.", refresh: "Try again"
@@ -133,7 +135,7 @@ function renderApp() {
 
 function practiceMarkup() {
   const c = text();
-  if (!state.practice) return emptyMarkup(c.noPacketTitle, c.noPacketBody, true);
+  if (!state.practice) return setupMarkup(c);
   if (!state.practice.items.length) return emptyMarkup(c.noExercisesTitle, c.noExercisesBody, false);
   if (state.practice.complete && !state.feedback) return reviewMarkup();
   const item = currentItem();
@@ -191,6 +193,15 @@ function reviewMarkup() {
 function emptyMarkup(title, body, retry) {
   const c = text();
   return `<section class="empty-board pixel-card"><div class="empty-scene" aria-hidden="true">🐏 <span>?</span> 🥐</div><p class="eyebrow">${c.pocket}</p><h1>${title}</h1><p>${body}</p>${retry ? `<button id="retry-button" class="pixel-button blue" type="button">${c.retry}</button>` : `<a class="pixel-button blue" href="/tracker/">${c.back}</a>`}</section>`;
+}
+
+function setupMarkup(c) {
+  return `<section class="empty-board setup-board pixel-card">
+    <div class="empty-scene" aria-hidden="true">🐏 <span>↔</span> 📱</div>
+    <p class="eyebrow">${c.pocket}</p><h1>${c.noPacketTitle}</h1><p>${c.noPacketBody}</p>
+    <ol class="setup-steps"><li>${c.setupOne}</li><li>${c.setupTwo}</li><li>${c.setupThree}</li></ol>
+    <div class="setup-actions"><a class="pixel-button blue" href="/tracker/?view=settings&amp;setup=french">${c.setup}</a><button id="retry-button" class="pixel-button retry-button" type="button">${c.retry}</button></div>
+  </section>`;
 }
 
 function bindPracticeEvents() {

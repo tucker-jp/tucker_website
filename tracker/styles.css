@@ -416,6 +416,8 @@ button:disabled { opacity: 0.55; cursor: wait; }
 .token-box { padding: 14px; border: 1px solid var(--line); border-radius: 10px; background: #fff; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.75rem; overflow-wrap: anywhere; user-select: all; }
 .notice { padding: 12px 14px; margin: 20px 0 0; border: 1px solid var(--line); border-radius: 10px; background: var(--accent-soft); color: var(--accent-dark); line-height: 1.5; font-size: 0.82rem; }
 .error-notice { border-color: #d7b7b1; background: #fbefed; color: var(--danger); }
+.setup-callout { margin: 0 0 20px; padding: 14px 14px 14px 38px; border: 1px solid var(--line); border-radius: 10px; background: var(--accent-soft); color: var(--accent-dark); font-size: 0.82rem; line-height: 1.55; }
+.setup-callout li + li { margin-top: 5px; }
 
 .toast {
   position: fixed;

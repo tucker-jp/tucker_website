@@ -2,6 +2,9 @@ const appRoot = document.getElementById("tracker-app");
 const demoMode = ["localhost", "127.0.0.1"].includes(window.location.hostname)
   && new URLSearchParams(window.location.search).get("demo") === "1";
 const frenchPracticeHref = demoMode ? "/tracker/french/?demo=1" : "/tracker/french/";
+const pageParameters = new URLSearchParams(window.location.search);
+const frenchSetupRequested = pageParameters.get("setup") === "french";
+const requestedView = pageParameters.get("view");
 
 const state = {
   user: null,
@@ -91,7 +94,14 @@ async function startSession(user) {
     state.items = bootstrap.items || [];
     state.devices = bootstrap.devices || [];
     state.category ||= state.schema[0]?.key || null;
-    renderPortal();
+    if (requestedView === "settings" || frenchSetupRequested) {
+      state.view = "settings";
+      renderApp();
+      const hasActiveFrenchDevice = state.devices.some((device) => device.scope === "french:sync" && !device.revoked_at);
+      if (frenchSetupRequested && !hasActiveFrenchDevice) openDeviceDialog("french:sync");
+    } else {
+      renderPortal();
+    }
   } catch (error) {
     if (error.status === 401) renderLogin();
     else renderFailure(error.message || "Tracker could not load.");
@@ -106,7 +116,7 @@ function renderLogin() {
       <span class="brand-mark" aria-hidden="true">TP</span>
       <p class="eyebrow">Private workspace</p>
       <h1>Sign in</h1>
-      <p>Open your private Tracker and Site Studio after authentication.</p>
+      <p>${frenchSetupRequested ? "Sign in once to connect Bonjour Bélier securely to mobile practice." : "Open your private Tracker and Site Studio after authentication."}</p>
       <form id="tracker-login-form" class="login-form">
         <label for="login-email">Email</label>
         <input id="login-email" name="email" type="email" autocomplete="username" required>
@@ -338,6 +348,11 @@ function settingsMarkup() {
       <article class="content-card">
         <h3>Bonjour Bélier sync</h3>
         <p class="card-note">A French-sync token can exchange only daily exercise packets and results. It cannot read your Tracker or full local tutor database.</p>
+        <ol class="setup-callout">
+          <li>Create the secure token below.</li>
+          <li>Paste it into the Mac app under Settings → Website practice.</li>
+          <li>Choose Sync now, then open French practice on your phone.</li>
+        </ol>
         <div class="device-list">
           ${frenchDevices.length ? frenchDevices.map(deviceMarkup).join("") : emptyInline("The Mac tutor is not connected yet.")}
         </div>
