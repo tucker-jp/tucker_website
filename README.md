@@ -71,6 +71,12 @@ The public website takes a deliberately simple approach—no frontend framework 
 - Uses a revocable `french:sync` device token that cannot read Tracker records or use the capture endpoint
 - Returns attempts to the Mac app, where they enter the existing homework/evidence model with their original timestamps; conversations and the full learner database remain local
 
+### Private Family Page
+- Unlinked page at `/family/`, not in the navigation or sitemap, marked `noindex`
+- The content is encrypted before it is committed (AES-256-GCM, key derived from a password with PBKDF2), so the repository and the host hold only ciphertext
+- `family/index.html` is the password form and loader; `family/app.bin` is the page and `family/i/*.bin` are its pictures
+- The files are generated outside this repository and committed as built output. Do not edit them by hand, and never commit the password or key
+
 ### Performance
 - Automatic image optimization at build time
 - Mobile-specific image versions (800px wide, quality 75)
@@ -115,6 +121,7 @@ The public website takes a deliberately simple approach—no frontend framework 
 │   └── lib/                # Version-safe Tracker and content storage adapters
 ├── studio/                 # Private photo/project editor
 ├── tracker/                # Private Tracker PWA plus /french lite practice
+├── family/                 # Unlinked private page: encrypted static files, opened with a password
 ├── tests/                  # Tracker and Site Studio storage tests
 ├── data/
 │   └── quotes.json         # Daily quote rotation data (876 quotes)
