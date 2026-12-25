@@ -42,7 +42,7 @@
 </main>
 <script>
 (function(){
-  var SALT = '608232b34ff883dd066495ac67381136', ITER = 600000, BUILD = '1da231961858', STORE = 'private-page-key';
+  var SALT = '608232b34ff883dd066495ac67381136', ITER = 600000, BUILD = '663b4ef029f5', STORE = 'private-page-key';
   var f = document.getElementById('f'), pw = document.getElementById('pw'), rem = document.getElementById('rem'), go = document.getElementById('go'), msg = document.getElementById('msg'), bar = document.getElementById('bar');
   function hex(s){ var a = new Uint8Array(s.length / 2); for (var i = 0; i < a.length; i++) a[i] = parseInt(s.substr(2 * i, 2), 16); return a; }
   function unhex(a){ return Array.prototype.map.call(a, function(b){ return ('0' + b.toString(16)).slice(-2); }).join(''); }
